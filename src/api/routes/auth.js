@@ -4,8 +4,13 @@ import jwt from 'jsonwebtoken'
 import { getDb } from '../db.js'
 import { requireAuth } from '../middleware/auth.js'
 
-const router     = Router()
-const JWT_SECRET = process.env.JWT_SECRET || 'novanest-secret-key-change-this-in-production'
+const router = Router()
+
+// JWT_SECRET must come from the environment — never hardcode a default.
+const JWT_SECRET = process.env.JWT_SECRET
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET is not set. Define it in the environment before starting the server.')
+}
 const COOKIE_OPTS = {
   httpOnly: true,
   secure:   process.env.NODE_ENV === 'production',

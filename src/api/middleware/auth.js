@@ -1,6 +1,11 @@
 import jwt from 'jsonwebtoken'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'novanest-secret-key-change-this-in-production'
+// JWT_SECRET must come from the environment — never hardcode a default.
+// Set it in .env locally and in the host's environment variables in production.
+const JWT_SECRET = process.env.JWT_SECRET
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET is not set. Define it in the environment before starting the server.')
+}
 
 /**
  * Verifies the JWT from the Authorization header or the `token` cookie.
