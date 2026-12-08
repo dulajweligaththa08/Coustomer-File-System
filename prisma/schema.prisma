@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SALES_EXECUTIVE
+  GM_SALES
+  ADMINISTRATOR
+}
+
+enum PaymentPlan {
+  SMART_PAYMENT_PLAN
+  INTEREST_FREE_PAYMENT_PLAN
+  HYBRID_PAYMENT_PLAN
+  INVESTMENT_PLAN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(SALES_EXECUTIVE)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  customers      Customer[]
+  auditLogs      AuditLog[]
+  generatedFiles GeneratedFile[]
+}
+
+model Customer {
+  id                    String   @id @default(cuid())
+  fileReferenceNo       String   @unique
+
+  fullName              String
+  nicPassportNo         String
+  dateOfBirth           DateTime
+  nationality           String
+  maritalStatus         String
+  permanentAddress      String
+  correspondenceAddress String?
+  mobileNo              String
+  email                 String
+
+  occupation            String
+  employerBusinessName  String
+  businessAddress       String
+  monthlyIncome         String
+  sourceOfFunds         String
+
+  nokName               String
+  nokRelationship       String
+  nokContactNo          String
+
+  coApplicantFullName      String?
+  coApplicantNic           String?
+  coApplicantDob           DateTime?
+  coApplicantNationality   String?
+  coApplicantAddress       String?
+  coApplicantContactNo     String?
+  coApplicantEmail         String?
+  coApplicantOccupation    String?
+
+  projectName           String
+  parcelLotNo           String
+  unitType              String
+  grossFloorArea        String
+  listedSellingPrice    Float
+  discountAmount        Float       @default(0)
+  netSellingPrice       Float
+  paymentMethod         PaymentPlan
+
+  reservationAmount     Float?
+  reservationDate       DateTime?
+  payment10PctDueDate   DateTime?
+  payment20PctDueDate   DateTime?
+  pct10Mode             String?
+  pct20Mode             String?
+  bal70Mode             String?
+  bal70Date             DateTime?
+
+  financialInstitution  String?
+  loanAmountApproved    Float?
+
+  spAgreementNo         String?
+  dateOfAgreement       DateTime?
+  discountFormNo        String?
+
+  specialInstructions    String?
+  additionalTermsHeading String?
+  additionalTermsContent String?
+
+  inst2Mode   String?
+  inst2Amount Float?
+  inst2Date   DateTime?
+  inst3Mode   String?
+  inst3Amount Float?
+  inst3Date   DateTime?
+  inst4Mode   String?
+  inst4Amount Float?
+  inst4Date   DateTime?
+
+  checklist      ChecklistItem[]
+
+  createdById    String
+  createdBy      User     @relation(fields: [createdById], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  generatedFiles GeneratedFile[]
+  auditLogs      AuditLog[]
+}
+
+model ChecklistItem {
+  id           String    @id @default(cuid())
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  itemNo       Int
+  document     String
+  applicableTo String
+  received     Boolean   @default(false)
+  dateReceived DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model GeneratedFile {
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  generatedById String
+  generatedBy   User     @relation(fields: [generatedById], references: [id])
+  generatedAt   DateTime @default(now())
+  formCount     Int      @default(5)
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  action     String
+  details    String?
+  createdAt  DateTime  @default(now())
+}
